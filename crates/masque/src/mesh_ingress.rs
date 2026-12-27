@@ -470,16 +470,14 @@ impl MeshIngressHandle {
             .flows
             .lock()
             .ok()
-            .and_then(|mut flows| {
+            .map(|mut flows| {
                 if flows.len() >= MAX_FLOWS {
                     flows.clear();
                 }
-                Some(
-                    flows
-                        .entry(key.clone())
-                        .or_insert_with(|| Arc::new(MeshFlowStats::new(&key)))
-                        .clone(),
-                )
+                flows
+                    .entry(key.clone())
+                    .or_insert_with(|| Arc::new(MeshFlowStats::new(&key)))
+                    .clone()
             })
             .ok_or_else(|| anyhow::anyhow!("mesh flow table lock"))?;
         let allowed = if let Some(allowed) = self.decisions.lock().ok().and_then(|mut decisions| {

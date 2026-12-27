@@ -172,16 +172,16 @@ fn rate(current: u64, previous: u64, elapsed: Duration) -> Option<u64> {
 async fn cpu_metrics() -> (u64, u64, HashMap<u32, u64>) {
     let mut total = 0;
     let mut idle = 0;
-    if let Ok(data) = fs::read_to_string("/proc/stat").await {
-        if let Some(line) = data.lines().next() {
-            let values = line
-                .split_whitespace()
-                .skip(1)
-                .filter_map(|value| value.parse::<u64>().ok())
-                .collect::<Vec<_>>();
-            total = values.iter().sum();
-            idle = values.get(3).copied().unwrap_or(0) + values.get(4).copied().unwrap_or(0);
-        }
+    if let Ok(data) = fs::read_to_string("/proc/stat").await
+        && let Some(line) = data.lines().next()
+    {
+        let values = line
+            .split_whitespace()
+            .skip(1)
+            .filter_map(|value| value.parse::<u64>().ok())
+            .collect::<Vec<_>>();
+        total = values.iter().sum();
+        idle = values.get(3).copied().unwrap_or(0) + values.get(4).copied().unwrap_or(0);
     }
     let mut processes = HashMap::new();
     let mut entries = match fs::read_dir("/proc").await {
