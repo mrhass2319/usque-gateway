@@ -71,3 +71,5 @@ GitHub scheduled runs are best-effort and can be delayed. Use manual dispatch fo
 ## CodeQL
 
 `.github/workflows/codeql.yml` runs on pushes, pull requests, manual dispatch, and a weekly schedule. Rust analysis uses `build-mode: none`, which invokes `rust-analyzer` for build scripts and macros without requiring a full release build. Findings appear under **Security → Code scanning**.
+
+All workflow actions are pinned to exact commit SHAs. Repository Actions permissions are restricted to `actions`, `github`, `dtolnay`, `Swatinem`, and `mlugg`, with full-SHA pinning required. Update these SHAs deliberately and run `actionlint .github/workflows/*.yml` after workflow changes.

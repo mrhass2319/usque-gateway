@@ -131,6 +131,7 @@ Before every push or release:
 - Targets: x86_64/AArch64 × MUSL/glibc.
 - Packaging: `scripts/build-release.sh` and `.github/workflows/monthly-release.yml` with change detection and manual force support.
 - Analysis: `.github/workflows/codeql.yml` uses Rust `build-mode: none`.
+- Actions: exact commit SHAs are required and only `actions`, `github`, `dtolnay`, `Swatinem`, and `mlugg` are allowed. Update SHAs deliberately and run `actionlint .github/workflows/*.yml`.
 - Documentation: `docs/RELEASE.md`, `CHANGELOG.md`, and the GitHub release notes must agree.
 
 Do not commit release archives, local build toolchains, or the wiki clone. The source repository contains wiki source; the GitHub wiki is a separate publication target.
