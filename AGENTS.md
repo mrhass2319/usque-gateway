@@ -46,7 +46,7 @@ cargo test --workspace
 cargo build --workspace --locked
 ```
 
-Run the full workspace suite on Linux; MASQUE/TUN and socket-mark code is Linux-specific. On macOS, run host-compatible crate tests and all four Linux cross-builds, then require Ubuntu CI to pass the complete suite.
+Run the full workspace suite on Linux; MASQUE/TUN and socket-mark code is Linux-specific. Some network integration tests also require root/CAP_NET_ADMIN privileges. On macOS, run host-compatible crate tests and all four Linux cross-builds, then require Ubuntu CI to pass the complete suite with the required privileges.
 
 Before publishing Linux artifacts:
 

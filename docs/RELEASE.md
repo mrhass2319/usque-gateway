@@ -39,7 +39,7 @@ The script writes target archives and `SHA256SUMS` to `dist/`. These artifacts a
 
 Before publishing:
 
-- Run formatting, Clippy, and all workspace tests on Linux. macOS can run host-compatible crate tests, but the full suite and Ubuntu CI require Linux for MASQUE/TUN and socket-mark support.
+- Run formatting, Clippy, and all workspace tests on Linux. Network integration tests also require root/CAP_NET_ADMIN privileges. macOS can run host-compatible crate tests, but the full suite and Ubuntu CI require Linux for MASQUE/TUN and socket-mark support.
 - Build all four targets from the same source revision.
 - Inspect binaries with `file` to confirm architecture and linkage.
 - Compare archive checksums after any rebuild or upload.
