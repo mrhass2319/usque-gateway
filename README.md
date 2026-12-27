@@ -5,7 +5,7 @@
 
   **A modular, policy-driven network gateway for secure connectivity, inspection, and control.**
 
-  [![Release](https://img.shields.io/badge/release-v0.1.0-f2752e)](https://github.com/mrhass2319/usque-gateway/releases)
+  [![Release](https://img.shields.io/badge/release-latest-f2752e)](https://github.com/mrhass2319/usque-gateway/releases)
   [![CI](https://github.com/mrhass2319/usque-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/mrhass2319/usque-gateway/actions/workflows/ci.yml)
   [![Rust 1.92+](https://img.shields.io/badge/rust-1.92%2B-blue)](https://www.rust-lang.org/)
   [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE.md)
@@ -79,7 +79,7 @@ See the [in-depth code map](docs/ARCHITECTURE.md) for request paths, crate bound
 
 ## Download
 
-[Download v0.1.0](https://github.com/mrhass2319/usque-gateway/releases/latest) and choose the package for your platform:
+[Download the latest release](https://github.com/mrhass2319/usque-gateway/releases/latest) and choose the package for your platform:
 
 | Architecture | C library | Package target | Intended deployment |
 | --- | --- | --- | --- |
@@ -95,10 +95,12 @@ Each archive includes `usque-gateway`, the `usque` CLI, `application_library`, a
 ### 1. Install a release package
 
 ```bash
-# Example: static x86_64 MUSL build
-curl -LO https://github.com/mrhass2319/usque-gateway/releases/latest/download/usque-gateway-v0.1.0-x86_64-unknown-linux-musl.tar.gz
-tar -xzf usque-gateway-v0.1.0-x86_64-unknown-linux-musl.tar.gz
-cd usque-gateway-v0.1.0-x86_64-unknown-linux-musl
+# Example: static x86_64 MUSL build. Set this to the desired release tag.
+VERSION=v0.1.0
+TARGET=x86_64-unknown-linux-musl
+curl -LO "https://github.com/mrhass2319/usque-gateway/releases/latest/download/usque-gateway-$VERSION-$TARGET.tar.gz"
+tar -xzf "usque-gateway-$VERSION-$TARGET.tar.gz"
+cd "usque-gateway-$VERSION-$TARGET"
 
 sudo install -m 0755 usque-gateway usque application_library /usr/local/bin/
 sudo install -d -m 0700 /etc/usque-gateway

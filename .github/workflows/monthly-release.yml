@@ -1,0 +1,131 @@
+name: Monthly Release
+
+on:
+  schedule:
+    - cron: '17 6 1 * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish even when main has no new commits since the latest release
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: monthly-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Plan release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/next-release-version.py
+
+      - name: Install Rust
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: 1.92.0
+          targets: x86_64-unknown-linux-musl, aarch64-unknown-linux-musl, x86_64-unknown-linux-gnu, aarch64-unknown-linux-gnu
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        if: steps.plan.outputs.release == 'true' || inputs.force
+
+      - name: Install Zig
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.15.2
+
+      - name: Install cargo-zigbuild
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        run: cargo install cargo-zigbuild --locked
+
+      - name: Check formatting
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        run: cargo fmt --all -- --check
+
+      - name: Run Clippy
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        run: cargo clippy --workspace --all-targets --locked --no-deps -- -D warnings
+
+      - name: Run workspace tests
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        run: sudo -E env RUSTUP_HOME="$HOME/.rustup" "$(command -v cargo)" test --workspace --locked
+
+      - name: Audit publication files
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        run: scripts/check-publication.sh
+
+      - name: Build all release targets
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        env:
+          VERSION: ${{ steps.plan.outputs.tag }}
+        run: scripts/build-release.sh
+
+      - name: Generate release notes
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        env:
+          RELEASE_TAG: ${{ steps.plan.outputs.tag }}
+          PREVIOUS_TAG: ${{ steps.plan.outputs.previous_tag }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import subprocess
+
+          previous = os.environ.get('PREVIOUS_TAG', '')
+          revision_range = f'{previous}..HEAD' if previous else 'HEAD'
+          changes = subprocess.check_output(
+              ['git', 'log', '--pretty=format:- %s (%h)', revision_range],
+              text=True,
+          ).strip() or '- Maintenance release'
+          notes = f'''## Usque Gateway {os.environ['RELEASE_TAG']}
+
+          ### Changes
+
+          {changes}
+
+          ### Build matrix
+
+          | Architecture | MUSL | glibc |
+          | --- | --- | --- |
+          | x86_64 | `x86_64-unknown-linux-musl` | `x86_64-unknown-linux-gnu` |
+          | ARM64 | `aarch64-unknown-linux-musl` | `aarch64-unknown-linux-gnu` |
+
+          Each archive includes `usque-gateway`, `usque`, `application_library`, a safe example configuration, and release documentation. Verify all downloads against `SHA256SUMS`.
+
+          ### Operational notes
+
+          External tunnels, transparent gateway, DNS listeners, and MITM are disabled in the example configuration. Configure TLS before exposing the web UI beyond loopback. Set `USQUE_INITIAL_ADMIN_PASSWORD` from a protected credential source when no administrator exists.
+          '''
+          with open('dist/release-notes.md', 'w') as output:
+              output.write(notes)
+          PY
+
+      - name: Publish GitHub release
+        if: steps.plan.outputs.release == 'true' || inputs.force
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          gh release create "$RELEASE_TAG" \
+            dist/*.tar.gz dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Usque Gateway $RELEASE_TAG" \
+            --notes-file dist/release-notes.md \
+            --target "$GITHUB_SHA"
