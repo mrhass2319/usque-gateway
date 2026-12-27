@@ -864,10 +864,11 @@ async fn import_upstream_ca(
         .upstream_ca_certificate_paths
         .push(reference);
     let result = super::commit_config_locked(&state, updated, "import_mitm_upstream_root").await;
-    if result.is_err() && stored {
-        if let Err(error) = identity.delete_object(&name) {
-            tracing::warn!(%error, "failed to clean up an unreferenced upstream CA after import failure");
-        }
+    if result.is_err()
+        && stored
+        && let Err(error) = identity.delete_object(&name)
+    {
+        tracing::warn!(%error, "failed to clean up an unreferenced upstream CA after import failure");
     }
     result.map(Json)
 }
