@@ -1,0 +1,21 @@
+#!/sbin/openrc-run
+
+name="usque-gateway"
+description="Usque supervisor compatibility alias"
+command="/usr/local/bin/usque-gateway"
+
+depend() {
+    need usque-supervisor
+}
+
+start() {
+    rc-service usque-supervisor start
+}
+
+stop() {
+    rc-service usque-supervisor stop
+}
+
+status() {
+    rc-service usque-supervisor status
+}

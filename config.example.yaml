@@ -1,0 +1,120 @@
+version: 1
+
+daemon:
+  workers: 0
+  log_level: info
+  shutdown_timeout_seconds: 15
+
+gateway:
+  enabled: false
+  tun_name: usque-gw0
+  interfaces: [eth0]
+  mtu: 1280
+  local_networks: [192.0.2.0/24]
+  allowed_networks: []
+  bypass_ips: []
+  preserve_source: true
+  inter_lan_nat: false
+  captive_portal_enabled: false
+  captive_portal: null
+  captive_redirect_port: null
+  nftables_table: usque_gateway
+
+ingress:
+  listeners:
+    - name: local-proxy
+      address: 127.0.0.1:1080
+      protocols: [http, socks5]
+      auth: null
+      allow_configured_users: false
+      allowed_users: []
+      proxy_auth_enabled: false
+      local_users: []
+      captive_portal_enabled: false
+      captive_portal: null
+      mitm_enabled: false
+      mitm_profile: null
+      shadowsocks: null
+  captive_portals: []
+  portal_delivery:
+    listen: null
+    tls_listen: null
+    certificate_path: null
+    private_key_path: null
+    public_url: null
+  sniff_timeout_ms: 5000
+  max_header_bytes: 32768
+  max_connections: 4096
+  io_buffer_bytes: 131072
+  connect_timeout_seconds: 10
+
+masque:
+  enabled: false
+  telemetry:
+    enabled: true
+    interval_seconds: 60
+  cloudflare_api_token:
+    env: USQUE_CLOUDFLARE_API_TOKEN
+  mesh_return_gateway: null
+  load_balance: round_robin
+  tunnels: []
+  mtu: 1280
+  packet_queue_capacity: 1024
+  tcp_buffer_bytes: 262144
+  udp_buffer_bytes: 65536
+  reconnect_delay_ms: 1000
+
+dns:
+  enabled: false
+  udp_listen: []
+  tcp_listen: []
+  dot_listen: null
+  doh_listen: null
+  upstreams:
+    - type: doh
+      url: https://1.1.1.1/dns-query
+    - type: doh
+      url: https://dns.google/dns-query
+  timeout_seconds: 5
+  max_message_bytes: 4096
+  default_action: forward
+  rules: []
+
+firewall:
+  kill_switch: false
+  default_action: direct
+  default_acl_action: allow
+  mesh_ingress_default_action: reject
+  objects:
+    ip_groups:
+      - name: example_lan
+        networks: [192.0.2.0/24]
+        addresses: []
+    domain_groups:
+      - name: example_sites
+        domains: [example.com]
+    port_groups:
+      - name: web_ports
+        ranges:
+          - { start: 80, end: 80 }
+          - { start: 443, end: 443 }
+    region_groups: []
+  rules: []
+  log_capacity: 2048
+
+wireguard:
+  enabled: false
+  profiles: []
+
+openvpn:
+  enabled: false
+  profiles: []
+
+mitigation:
+  enabled: false
+
+web:
+  listen: 127.0.0.1:8443
+  tls: null
+  bearer_token: null
+  event_capacity: 256

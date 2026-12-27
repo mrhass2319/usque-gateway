@@ -1,0 +1,29 @@
+#!/usr/sbin/nft -f
+# Review interface names and networks before installation. This baseline does
+# not masquerade mesh traffic, so the original LAN source remains visible.
+table inet usque_gateway {
+    set local_networks {
+        type ipv4_addr
+        flags interval
+        elements = { 192.168.10.0/24 }
+    }
+
+    chain input {
+        type filter hook input priority filter + 10; policy accept;
+        iifname "usque-gw0" ip saddr != @local_networks counter drop
+        iifname "usque-gw0" ct state established,related accept
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+        ct state established,related counter accept
+        iifname "usque-gw0" ip saddr @local_networks counter accept
+        iifname "usque-gw0" counter log prefix "usque-reject " drop
+    }
+
+    chain output {
+        type filter hook output priority filter + 10; policy accept;
+        # Keep physical edge traffic possible while blocking unrouted LAN flows.
+        oifname "usque-gw0" counter accept
+    }
+}

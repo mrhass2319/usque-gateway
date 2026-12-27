@@ -1,0 +1,39 @@
+[package]
+name = "usque-gateway-supervisor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = ["runtime"]
+runtime = [
+    "dep:usque-gateway-core",
+    "dep:usque-gateway-dns",
+    "dep:usque-gateway-firewall",
+    "dep:usque-gateway-masque",
+    "dep:usque-gateway-proxy",
+    "dep:usque-gateway-identity",
+]
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+tracing.workspace = true
+usque-gateway-core = { path = "../core", optional = true }
+usque-gateway-dns = { path = "../dns", optional = true }
+usque-gateway-firewall = { path = "../firewall", optional = true }
+usque-gateway-masque = { path = "../masque", optional = true }
+usque-gateway-proxy = { path = "../proxy", optional = true }
+usque-gateway-identity = { path = "../identity", optional = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+serde_yaml.workspace = true
+
+[lints]
+workspace = true

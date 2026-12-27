@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible problem without sensitive configuration
+labels: [bug]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe expected and actual behavior.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and target
+      placeholder: v0.1.0, aarch64-unknown-linux-musl
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Use a disposable environment and synthetic addresses/credentials.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted diagnostics
+      description: Include relevant service status and sanitized logs. Remove tokens, keys, personal data, and production network details.
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Publication safety
+      options:
+        - label: This report contains no credentials, private keys, production configuration, or packet captures.
+          required: true

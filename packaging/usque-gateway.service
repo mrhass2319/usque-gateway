@@ -1,0 +1,37 @@
+[Unit]
+Description=Usque MASQUE network gateway
+Documentation=https://github.com/Diniboy1123/usque
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=-/etc/usque-gateway/gateway.env
+ExecStartPre=/usr/bin/chown -R usque-gateway:usque-gateway /etc/usque-gateway
+ExecStart=/usr/local/bin/usque-gateway --config /etc/usque-gateway/config.yaml
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=20s
+User=usque-gateway
+Group=usque-gateway
+StateDirectory=usque-gateway
+ConfigurationDirectory=usque-gateway
+AmbientCapabilities=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_ADMIN CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=false
+ProtectSystem=strict
+ReadWritePaths=/etc/usque-gateway
+ProtectHome=true
+ProtectKernelTunables=false
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
