@@ -2637,10 +2637,10 @@ mod flow_tests {
 
     #[test]
     fn config_diffs_target_only_affected_services() {
-        let base: Config =
-            serde_yaml::from_str(include_str!("../../../config.yaml")).expect("template config");
+        let base: Config = serde_yaml::from_str(include_str!("../../../config.example.yaml"))
+            .expect("template config");
         let mut firewall = base.clone();
-        firewall.firewall.rules[0].priority += 1;
+        firewall.firewall.log_capacity += 1;
         let changes = ConfigChanges::between(&base, &firewall);
         assert!(changes.firewall);
         assert!(changes.services.is_empty());
@@ -2671,8 +2671,8 @@ mod flow_tests {
             }))
             .expect("profile defaults")
         };
-        let mut base: Config =
-            serde_yaml::from_str(include_str!("../../../config.yaml")).expect("template config");
+        let mut base: Config = serde_yaml::from_str(include_str!("../../../config.example.yaml"))
+            .expect("template config");
         base.mitigation.profiles.clear();
         let mut created = base.clone();
         created.mitigation.profiles = vec![profile("alpha"), profile("beta")];
@@ -2723,8 +2723,8 @@ mod flow_tests {
 
     #[test]
     fn viewer_config_redacts_mitm_rules_profiles_and_listener_assignments() {
-        let mut admin: Config =
-            serde_yaml::from_str(include_str!("../../../config.yaml")).expect("template config");
+        let mut admin: Config = serde_yaml::from_str(include_str!("../../../config.example.yaml"))
+            .expect("template config");
         admin.mitigation.profiles = vec![
             serde_json::from_value(serde_json::json!({
                 "id": "private", "name": "Private", "modifications": [{

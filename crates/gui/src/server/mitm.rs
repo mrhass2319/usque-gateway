@@ -3233,7 +3233,7 @@ mod tests {
             let directory = std::env::temp_dir().join(format!("usque-gui-api-{}", Uuid::new_v4()));
             let identity = IdentityStore::open(&directory).expect("open API identity store");
             let mut config: usque_gateway_core::Config =
-                serde_yaml::from_str(include_str!("../../../../config.yaml"))
+                serde_yaml::from_str(include_str!("../../../../config.example.yaml"))
                     .expect("template config");
             config.mitigation.profiles.clear();
             config.mitigation.rules.clear();
@@ -4656,7 +4656,8 @@ mod tests {
     #[test]
     fn revision_and_extended_filters_cover_sensitive_config_changes() {
         let mut config: usque_gateway_core::Config =
-            serde_yaml::from_str(include_str!("../../../../config.yaml")).expect("template config");
+            serde_yaml::from_str(include_str!("../../../../config.example.yaml"))
+                .expect("template config");
         let original = config_revision(&config);
         config.mitigation.capture.redact_sensitive = !config.mitigation.capture.redact_sensitive;
         assert_ne!(config_revision(&config), original);
@@ -4730,7 +4731,8 @@ mod tests {
     #[test]
     fn assigned_profiles_cannot_be_deleted() {
         let mut config: usque_gateway_core::Config =
-            serde_yaml::from_str(include_str!("../../../../config.yaml")).expect("template config");
+            serde_yaml::from_str(include_str!("../../../../config.example.yaml"))
+                .expect("template config");
         config.ingress.listeners[0].mitm_profile = Some("assigned".to_owned());
         assert!(profile_in_use(&config, "assigned"));
         config.ingress.listeners[0].mitm_profile = None;

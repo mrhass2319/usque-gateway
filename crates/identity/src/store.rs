@@ -3535,7 +3535,7 @@ mod tests {
         let directory =
             std::env::temp_dir().join(format!("usque-flow-identity-{}", uuid::Uuid::new_v4()));
         let store = IdentityStore::open(&directory).expect("open identity store");
-        let config: Config = serde_yaml::from_str(include_str!("../../../config.yaml"))
+        let config: Config = serde_yaml::from_str(include_str!("../../../config.example.yaml"))
             .expect("template configuration");
         for secret in config_secrets(&config) {
             store

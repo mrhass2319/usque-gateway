@@ -631,8 +631,9 @@ mod tests {
     #[tokio::test]
     async fn definitions_cover_each_named_and_legacy_profile_exactly_once() {
         let (identity, directory) = identity();
-        let mut config = serde_yaml::from_str::<Config>(include_str!("../../../config.yaml"))
-            .expect("template configuration");
+        let mut config =
+            serde_yaml::from_str::<Config>(include_str!("../../../config.example.yaml"))
+                .expect("template configuration");
         config.firewall.objects.domain_groups.push(DomainGroup {
             name: "legacy-domains".to_owned(),
             domains: vec!["example.com".to_owned()],
@@ -675,8 +676,9 @@ mod tests {
     #[tokio::test]
     async fn rollback_reconciles_the_installed_profile_set_not_pending_config() {
         let (identity, directory) = identity();
-        let mut original = serde_yaml::from_str::<Config>(include_str!("../../../config.yaml"))
-            .expect("template configuration");
+        let mut original =
+            serde_yaml::from_str::<Config>(include_str!("../../../config.example.yaml"))
+                .expect("template configuration");
         original.mitigation.profiles = vec![profile("alpha", false)];
         let events = usque_gateway_firewall::EventLog::new(16);
         let policy = Arc::new(PolicyEngine::new(&original.firewall, events));
@@ -725,8 +727,9 @@ mod tests {
     #[tokio::test]
     async fn scoped_merge_reuses_unchanged_services_and_refreshes_direct_lifecycle() {
         let (identity, directory) = identity();
-        let mut original = serde_yaml::from_str::<Config>(include_str!("../../../config.yaml"))
-            .expect("template configuration");
+        let mut original =
+            serde_yaml::from_str::<Config>(include_str!("../../../config.example.yaml"))
+                .expect("template configuration");
         original.mitigation.enabled = true;
         original.mitigation.transparent.enabled = true;
         original.mitigation.profiles = vec![profile("alpha", true), profile("beta", true)];
@@ -866,8 +869,9 @@ mod tests {
     #[tokio::test]
     async fn stop_waits_for_shared_flow_sessions_to_drain() {
         let (identity, directory) = identity();
-        let mut config = serde_yaml::from_str::<Config>(include_str!("../../../config.yaml"))
-            .expect("template configuration");
+        let mut config =
+            serde_yaml::from_str::<Config>(include_str!("../../../config.example.yaml"))
+                .expect("template configuration");
         config.mitigation.enabled = true;
         config.mitigation.profiles = vec![profile("drain", true)];
         let registry = MitigatorRegistry::from_config(
@@ -911,8 +915,9 @@ mod tests {
     #[tokio::test]
     async fn transparent_selection_uses_priority_prefix_and_canonical_mac() {
         let (identity, directory) = identity();
-        let mut config = serde_yaml::from_str::<Config>(include_str!("../../../config.yaml"))
-            .expect("template configuration");
+        let mut config =
+            serde_yaml::from_str::<Config>(include_str!("../../../config.example.yaml"))
+                .expect("template configuration");
         config.mitigation.enabled = true;
         config.mitigation.profiles = vec![
             profile("default", true),

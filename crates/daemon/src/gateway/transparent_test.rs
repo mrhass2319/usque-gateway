@@ -278,7 +278,7 @@ async fn gateway_server() {
     let directory = PathBuf::from(required_env(DATA));
     let port = origin_port();
     let tun = required_env(TUN);
-    let mut config: Config = serde_yaml::from_str(include_str!("../../../../config.yaml"))
+    let mut config: Config = serde_yaml::from_str(include_str!("../../../../config.example.yaml"))
         .expect("parse configuration template");
     config.masque.enabled = false;
     config.masque.tunnels.clear();

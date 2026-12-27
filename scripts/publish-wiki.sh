@@ -42,8 +42,8 @@ PY
 
 git -C "$WIKI_DIR" add -A
 if git -C "$WIKI_DIR" diff --cached --quiet; then
-  echo "Wiki is already current"
-  exit 0
+  echo "Wiki content is already current"
+else
+  git -C "$WIKI_DIR" commit -m "Update Usque Gateway documentation"
 fi
-git -C "$WIKI_DIR" commit -m "Update Usque Gateway documentation"
 git -C "$WIKI_DIR" push origin HEAD:master
