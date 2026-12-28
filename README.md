@@ -88,7 +88,7 @@ See the [in-depth code map](docs/ARCHITECTURE.md) for request paths, crate bound
 | x86_64 | glibc | `x86_64-unknown-linux-gnu` | Standard x86_64 Linux distributions |
 | ARM64 | glibc | `aarch64-unknown-linux-gnu` | ARM64 servers and SBCs with glibc |
 
-Each archive includes `usque-gateway`, the `usque` CLI, `application_library`, a safe example configuration, and release documentation. `SHA256SUMS` covers every archive.
+Each archive includes `usque-gateway`, the `usque` CLI, `application_library`, a safe example configuration, and release documentation. `SHA256SUMS` covers every archive. Releases are produced only from GitHub-verified commits that increase the required root `VERSION` file, and include Sigstore build-provenance attestations. See the [Release Guide](docs/RELEASE.md) for the protected release process.
 
 ## Quick start
 

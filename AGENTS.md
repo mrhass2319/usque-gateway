@@ -123,13 +123,24 @@ Before every push or release:
 - Build from a clean tracked tree and verify `SHA256SUMS` after packaging.
 - Keep release notes factual and avoid unsupported production, certification, or performance claims.
 
+## Creating a release
+
+1. Create a branch and update `VERSION`, `CHANGELOG.md`, and all affected documentation.
+2. Run the checks in this file and inspect the publication diff. Never change `VERSION` merely to force an artifact build.
+3. Open a pull request and obtain the required code-owner review. Preserve linear history and a valid signature on every commit.
+4. Merge only when CI and CodeQL pass. The release workflow will build the version increase on `main`; manual dispatch still requires a verified commit and a version that has not already been released.
+5. Verify artifacts, `SHA256SUMS`, and the Sigstore build-provenance attestation. Do not create release tags or upload artifacts manually.
+
+Use a protected GPG key and register only its public key with GitHub. Never commit or expose private signing keys, keyrings, passphrases, or signing-agent data.
+
 ## Release ownership
 
 - Workspace version: `Cargo.toml` → `workspace.package.version` for manual/source builds.
-- Scheduled versions: `vYYYY.M.N` selected by `scripts/next-release-version.py`; do not bump `Cargo.toml` just to match a monthly release.
+- Required release version: root `VERSION` with strict `MAJOR.MINOR.PATCH` SemVer. Releases use `v<VERSION>` and must increase; do not use CalVer or overwrite an existing release.
+- Release eligibility: `scripts/next-release-version.py` requires a version increase, a changed version file (unless manual `force=true`), and a GitHub-verified signature on the exact commit. Unsigned commits fail closed.
 - Release binaries: `usque-gateway`, `usque`, and `application_library`.
 - Targets: x86_64/AArch64 × MUSL/glibc.
-- Packaging: `scripts/build-release.sh` and `.github/workflows/monthly-release.yml` with change detection and manual force support.
+- Packaging: `scripts/build-release.sh` and `.github/workflows/monthly-release.yml` on the protected `production` environment, with Sigstore provenance attestation.
 - Analysis: `.github/workflows/codeql.yml` uses Rust `build-mode: none`.
 - Actions: exact commit SHAs are required and only `actions`, `github`, `dtolnay`, `Swatinem`, and `mlugg` are allowed. Update SHAs deliberately and run `actionlint .github/workflows/*.yml`.
 - Documentation: `docs/RELEASE.md`, `CHANGELOG.md`, and the GitHub release notes must agree.

@@ -2,6 +2,11 @@
 
 All notable changes are documented here. Versions follow semantic versioning where practical.
 
+## [Unreleased]
+
+- Added signed, `VERSION`-driven release automation with verified commits, protected production deployment, code-owner controls, and Sigstore build provenance.
+- Added Rust CodeQL analysis and exact-SHA-pinned GitHub Actions with an explicit action-owner allow-list.
+
 ## [0.1.0] - 2026-12-27
 
 ### Highlights

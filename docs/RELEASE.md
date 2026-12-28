@@ -1,8 +1,8 @@
 # Release Guide
 
-## Version and artifacts
+## Required version and artifacts
 
-The workspace version is defined in `Cargo.toml` under `workspace.package.version`. Releases use the tag `v<version>` and include four target packages, plus `SHA256SUMS`.
+The root **`VERSION` file is mandatory** and contains one strict semantic version (`MAJOR.MINOR.PATCH`, for example `0.1.0` or `0.2.0`). It must be a regular text file, not a symlink. Release tags use `v<VERSION>`.
 
 | Target | Architecture | C library |
 | --- | --- | --- |
@@ -19,13 +19,48 @@ Each package contains:
 - `config.example.yaml`
 - `README.md`, `LICENSE.md`, `CHANGELOG.md`, and release/security documentation
 
-## Prerequisites
+## Release security model
+
+A release is created only when all of these conditions hold:
+
+1. `VERSION` is valid and greater than the latest released semantic version.
+2. The version increase is present in the commit history since the previous release, unless manual `force=true` is used.
+3. The exact commit being built is **GitHub-verified as cryptographically signed**.
+4. The release runs on `main` in the protected `production` environment.
+5. Formatting, Clippy, privileged integration tests, and the publication audit pass.
+
+Unsigned commits, version downgrades, malformed files, and duplicate releases fail closed. A manual dispatch cannot bypass signature verification or overwrite an existing release. `force=true` only bypasses the requirement that `VERSION` changed in the latest commit; it does not bypass any other control.
+
+## Creating a release
+
+1. Create a branch and update `VERSION`, `CHANGELOG.md`, and relevant documentation.
+2. Run the complete test and publication checks.
+3. Open a pull request and obtain the required code-owner review.
+4. Merge with a GitHub-verified signature and linear history.
+5. The release workflow builds on the version change. Alternatively, run **Monthly Release → force=true** manually once the signed version commit is on `main`.
+
+Do not create release tags or upload binaries manually. The workflow generates release notes, all four artifacts, and `SHA256SUMS` from the signed source revision.
+
+### Commit signing
+
+Use a protected GPG key that you control, add only its public key to your GitHub account, and enable signing for this repository:
+
+```bash
+git config user.signingkey YOUR_KEY_FINGERPRINT
+git config commit.gpgsign true
+```
+
+Never publish the private key, keyring, passphrase, or signing agent contents. Verify the commit on GitHub before requesting a release; `scripts/next-release-version.py` independently checks `.commit.verification.verified` through the GitHub API.
+
+`CODEOWNERS` assigns repository changes to the designated owner. `main` requires signed commits, linear history, passing CI and CodeQL checks, and code-owner review. The `production` environment is restricted to protected branches.
+
+## Prerequisites for local builds
 
 - Rust 1.92 or newer with all four targets installed.
 - Zig available on `PATH` or at `.zig/zig` for local builds.
 - `cargo-zigbuild` installed with `cargo install cargo-zigbuild --locked`.
 
-## Build
+## Build locally without publishing
 
 ```bash
 cargo test --workspace
@@ -33,7 +68,7 @@ scripts/check-publication.sh
 scripts/build-release.sh
 ```
 
-The script writes target archives and `SHA256SUMS` to `dist/`. These artifacts are intentionally ignored by Git and uploaded only to the GitHub release.
+The script writes target archives and `SHA256SUMS` to `dist/`. These artifacts are intentionally ignored by Git and are uploaded only by the protected release workflow. Set `VERSION` explicitly only when reproducing an existing package, not to bypass the release gate.
 
 ## Verification
 
@@ -46,30 +81,21 @@ Before publishing:
 - Smoke-test `usque-gateway --help` and `usque --help` on compatible Linux hosts.
 - Validate `config.example.yaml` through the schema tests.
 - Confirm no live configuration, keys, redb state, account identifiers, private addressing, or credentials are staged.
+- Verify commit signature and release eligibility before requesting the workflow.
+- Verify the Sigstore build-provenance attestation after publication.
 
-## Publish
+## Automation and provenance
 
-Create a tagged GitHub release with `CHANGELOG.md` highlights and the complete build matrix. Upload all four archives and `SHA256SUMS`. Do not edit published artifacts without creating a new release and explaining the replacement.
+`.github/workflows/monthly-release.yml` runs on `main` pushes, manual dispatch, and at **06:17 UTC on the first day of each month**. Scheduled runs are best-effort and can be delayed or disabled by GitHub inactivity rules; use manual dispatch for an urgent release.
 
-The GitHub wiki is a separate repository. Update source under `wiki/`, then publish it with `scripts/publish-wiki.sh` after the main repository exists.
+`scripts/next-release-version.py` validates `VERSION`, compares semantic versions, checks file-change history and commit signatures, and emits the release plan. It requires Git history and `GH_REPO`; `GH_TOKEN` is required for GitHub API access.
 
-## Automated monthly releases
-
-`.github/workflows/monthly-release.yml` runs at **06:17 UTC on the first day of each month**, subject to GitHub's scheduler availability and any repository inactivity restrictions.
-
-- The workflow compares `main` with the latest GitHub release tag and skips when there are no new commits.
-- Scheduled versions use **CalVer** (`vYYYY.M.N`), where `N` starts at 1 and increments to avoid collisions. The workspace version in `Cargo.toml` remains the semantic version for manual/source builds.
-- A concurrency group prevents overlapping monthly releases.
-- The workflow runs formatting, Clippy, privileged network integration tests, and the publication audit before building all four targets.
-- Release notes are generated from the commits since the previous release, and `SHA256SUMS` is uploaded with every archive.
-- **Run workflow → Monthly Release → force=true** manually publishes even without new commits. The default manual behavior uses the same change check.
-
-GitHub scheduled runs are best-effort and can be delayed. Use manual dispatch for an urgent release rather than relying on the exact schedule time.
-
-`scripts/next-release-version.py` implements change detection and version selection without modifying the source tree. It requires Git history and `GH_REPO`; `GH_TOKEN` is required for the GitHub API.
+After publication, `actions/attest-build-provenance` creates a Sigstore provenance attestation for all four archives. This provides verifiable evidence linking artifacts to the signed source revision and workflow.
 
 ## CodeQL
 
 `.github/workflows/codeql.yml` runs on pushes, pull requests, manual dispatch, and a weekly schedule. Rust analysis uses `build-mode: none`, which invokes `rust-analyzer` for build scripts and macros without requiring a full release build. Findings appear under **Security → Code scanning**.
 
 All workflow actions are pinned to exact commit SHAs. Repository Actions permissions are restricted to `actions`, `github`, `dtolnay`, `Swatinem`, and `mlugg`, with full-SHA pinning required. Update these SHAs deliberately and run `actionlint .github/workflows/*.yml` after workflow changes.
+
+The GitHub wiki is a separate repository. Update source under `wiki/`, then publish it with `scripts/publish-wiki.sh` after the main repository exists.
